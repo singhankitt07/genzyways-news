@@ -1,164 +1,353 @@
 # GenzyWays News
 
-> A modern, multilingual digital newsroom for current affairs, technology, AI, business, culture, and more.
+<p align="center">
+  <img src="./public/brand/png/genzywaynews-icon-512.png" alt="GenzyWays News logo" width="160">
+</p>
 
-**Live site:** [genzyway-news-alpha-seven.vercel.app](https://genzyway-news-alpha-seven.vercel.app)
+<p align="center">
+  <strong>A modern multilingual news platform for current affairs, technology, AI, business, culture, cricket, and India news.</strong>
+</p>
 
-**Repository:** [github.com/singhankitt07/genzyways-news](https://github.com/singhankitt07/genzyways-news)
-**Deployment:** Vercel · Next.js 16 · PostgreSQL · Prisma
+<p align="center">
+  <a href="https://genzyway-news-alpha-seven.vercel.app">Live Website</a>
+  ·
+  <a href="https://github.com/singhankitt07/genzyways-news">GitHub Repository</a>
+</p>
 
-## What the platform provides
+---
 
-### For readers
+## Project overview
 
-- Fast, responsive news homepage with breaking-news ticker and category browsing.
-- English and Hindi editions with independent publication controls.
-- Search, author pages, related stories, trending stories, and source attribution.
-- Article trust panels with summaries, publication/update timestamps, and original-source links.
-- Reader accounts, profiles, bookmarks, reactions, comments, follows, and reading preferences.
-- Dark, light, sepia, and automatic themes with adjustable reading tools.
-- Newsroom RSS feed at `/rss.xml`, standard sitemap, dedicated 48-hour News sitemap, and robots rules for discoverability.
-- Articles, videos, shorts, guides, ebooks, newsletter signup, and contact pages.
-- Consent-aware analytics and advertising integration.
+**GenzyWays News** is a full-stack digital newsroom built for both readers and editorial teams. It combines a responsive public news website with a secure staff dashboard, multilingual publishing tools, reader accounts, media management, newsletters, and optional AI-assisted newsroom automation.
 
-### For editors and administrators
+The platform is designed to help a newsroom:
 
-- Secure staff authentication with administrator, editor, and moderator roles.
-- Rich English/Hindi article editor with images, video media, SEO fields, and publication controls.
-- Draft, publish, unpublish, breaking-news, live-story, and subscriber-only workflows.
-- RSS/Atom draft import with duplicate detection and mandatory editorial review.
-- AI-assisted editing for existing drafts; AI output is always kept unpublished until reviewed.
-- Media library backed by Vercel Blob when configured.
-- Comment moderation, staff management, newsletter campaigns, and activity tracking.
+- Publish and organize stories across multiple categories.
+- Manage English and Hindi content from one workspace.
+- Review, edit, schedule, publish, or unpublish articles.
+- Import source feeds and keep human approval in the publishing workflow.
+- Manage media, guides, eBooks, staff permissions, comments, and newsletters.
+- Offer readers search, bookmarks, reactions, comments, profiles, and reading preferences.
+- Deliver SEO-friendly pages, RSS feeds, and Google News sitemap support.
 
-## AI newsroom automation
+---
 
-The protected newsroom workspace is available at `/admin/ai-news` for administrators and editors.
+## Live product previews
+
+### Reader homepage
+
+The public homepage presents breaking news, category navigation, featured stories, trending stories, editorial opinions, and newsletter signup in a responsive layout.
+
+![GenzyWays News homepage](./public/screenshots/homepage.png)
+
+### Newsroom dashboard
+
+The protected dashboard gives staff a single place to monitor publishing activity, review article status, import feed stories, create articles, and manage the newsroom.
+
+![GenzyWays News newsroom dashboard](./public/screenshots/dashboard.png)
+
+> The dashboard is available only to authenticated staff. Login credentials are not stored in this README.
+
+---
+
+## What readers can do
+
+- Browse the latest stories by category.
+- Read current affairs, technology, AI, business, opinion, cricket, India, world, entertainment, and lifestyle news.
+- Switch between English and Hindi editions.
+- Search the newsroom.
+- Open author pages and related stories.
+- See source attribution and publication/update timestamps.
+- Create a reader account and manage a profile.
+- Save bookmarks and follow preferred topics or authors.
+- React to stories and participate in comments.
+- Choose light, sepia, dark, or automatic themes.
+- Use reading tools such as adjustable text size and reading preferences.
+- Explore Shorts, full videos, guides, and eBooks.
+- Subscribe to the newsletter.
+- Use the public RSS feed and sitemap endpoints.
+
+---
+
+## What the newsroom dashboard provides
+
+The dashboard is the central editorial workspace for administrators and editors.
+
+### Publishing overview
+
+- Total article count.
+- Published and draft article counts.
+- Breaking-story count.
+- Category count.
+- Recent publishing activity.
+- Searchable article table with status filters.
+- Pagination for large article collections.
+
+### Article management
+
+- Create, edit, and delete articles.
+- Publish or move articles back to draft.
+- Mark stories as breaking.
+- Control live-story and subscriber-only states.
+- Manage article category, language, SEO metadata, images, and media.
+- Review article status from one table.
+
+### Editorial tools
+
+- **New Article:** Create and edit full stories.
+- **AI News:** Manage automated source ingestion and review AI-assisted drafts.
+- **Media Library:** Upload and manage Shorts and videos.
+- **Guides & eBooks:** Create and manage downloadable publications.
+- **Staff & roles:** Manage administrator, editor, and moderator access.
+- **Newsletter:** Manage audience campaigns and newsletter content.
+- **Comment Reports:** Review reported comments and moderate unsafe or abusive content.
+
+---
+
+## AI-assisted newsroom workflow
+
+AI features are designed as an editorial assistance layer—not as an automatic publisher.
 
 ```text
-Trusted sources → ingestion → deduplication → story clustering
-       → research → claim verification → draft generation → human approval → publishing
+Trusted sources
+      ↓
+Feed/API ingestion
+      ↓
+Deduplication and story grouping
+      ↓
+Research and claim verification
+      ↓
+English/Hindi draft generation
+      ↓
+Human editorial review
+      ↓
+Approved publishing
 ```
 
-The pipeline supports:
+Supported workflow features include:
 
 - Official RSS and Atom feeds.
-- NewsAPI.org sources using the server-only `NEWS_API_KEY`.
-- Source categories, credibility types, polling intervals, and per-source status history.
-- SSRF-safe HTTP fetching, redirect validation, timeouts, response-size limits, and rate-limit handling.
-- Story grouping, freshness/importance scoring, risk detection, and duplicate prevention.
-- Claim-level verification as `SUPPORTED`, `SINGLE_SOURCE`, or `CONFLICTING`.
-- Original English and Hindi drafts grounded only in collected source material.
-- AI provider retries, cooldowns, budget limits, and ordered provider failover.
-- Human approval gates for drafts and high-risk stories.
-- Idempotent jobs with retry/backoff so repeated cron calls do not duplicate work.
+- NewsAPI.org ingestion using a server-only API key.
+- Source category, credibility, polling, and status controls.
+- SSRF-safe fetching, redirect validation, request timeouts, response limits, and rate-limit handling.
+- Story clustering and freshness/importance scoring.
+- Duplicate detection.
+- Claim-level verification states such as supported, single-source, or conflicting.
+- Grounded English and Hindi draft generation.
+- Ordered AI provider failover and retry handling.
+- Human approval gates.
+- High-risk story review requirements.
+- Idempotent jobs that avoid duplicate work during repeated cron runs.
 
-Published articles expose `NewsArticle` structured data, canonical metadata, Open Graph fields, author information, publication/update timestamps, and source links. The `/news-sitemap.xml` endpoint includes only published stories from the latest 48 hours for Google News discovery.
+Nothing generated by AI is published automatically. Staff must review and approve the draft before publication.
 
-Automation is controlled from newsroom settings. Vercel Cron runs `/api/cron/newsroom` daily at 03:00 UTC; editors can also use **Fetch & group now** for an on-demand ingestion run.
+---
+
+## Platform features
+
+| Area | Included capabilities |
+| --- | --- |
+| Public website | Responsive homepage, category pages, search, article pages, author pages, related stories, Hindi edition |
+| Reader experience | Accounts, profiles, bookmarks, follows, reactions, comments, reading preferences, themes |
+| Editorial workspace | Dashboard, article editor, publishing controls, draft review, article search and filters |
+| AI newsroom | Feed ingestion, source management, clustering, verification, drafting, approval workflow |
+| Media | Shorts, videos, media library, optional Vercel Blob storage |
+| Publications | Guides and eBooks with publish/draft controls |
+| Audience | Newsletter signup and campaign management |
+| Access control | Administrator, editor, and moderator roles |
+| Discovery | RSS, sitemap, 48-hour Google News sitemap, canonical URLs, Open Graph metadata |
+| Integrations | PostgreSQL, Prisma, NextAuth, Vercel Blob, NewsAPI, AI providers, email, analytics, advertising |
+| Payments | Optional Cashfree subscription/payment integration |
+
+---
+
+## Technology stack
+
+| Technology | Purpose |
+| --- | --- |
+| Next.js 16 | Application framework, pages, layouts, API routes, and server rendering |
+| React 18 | Interactive user interface |
+| TypeScript | Application and API type safety |
+| Tailwind CSS | Responsive styling |
+| Prisma | Database access and schema management |
+| PostgreSQL | Primary application database |
+| NextAuth | Staff and reader authentication |
+| TipTap | Rich-text article editing |
+| Vercel | Production hosting and deployment |
+| Vercel Blob | Optional media storage |
+| Node.js | Build and server runtime |
+
+---
+
+## Project structure
+
+```text
+app/                 Public pages, admin dashboard, API routes, and server endpoints
+components/          Reader, article, admin, editor, and AI-newsroom UI
+lib/                 Authentication, database, integrations, and shared business logic
+lib/newsroom/        Ingestion, providers, clustering, research, drafting, and jobs
+lib/ai/              AI provider contracts, retries, sanitization, and failover
+prisma/              PostgreSQL schema, migrations, and seed data
+public/              Brand assets, icons, and public files
+public/screenshots/  README homepage and dashboard screenshots
+scripts/             Build and asset-generation scripts
+tests/               Newsroom unit tests
+```
+
+---
 
 ## Local development
 
 ### Requirements
 
-- Node.js 18 or newer.
-- A PostgreSQL database for the current Prisma schema.
-- Optional: an OpenAI-compatible AI provider, NewsAPI, email, Blob, analytics, or advertising credentials.
+- Node.js 20.9 or newer.
+- npm.
+- A PostgreSQL database.
+- Optional credentials for AI providers, NewsAPI, email, Vercel Blob, analytics, advertising, or payments.
 
-### Setup
+### 1. Install dependencies
 
 ```bash
 npm install
+```
+
+### 2. Create the local environment file
+
+```bash
 Copy-Item .env.example .env.local
 ```
 
-Fill in the required values in `.env.local`, then run:
+On macOS or Linux:
+
+```bash
+cp .env.example .env.local
+```
+
+### 3. Configure the environment
+
+At minimum, configure:
+
+- `DATABASE_URL`
+- `NEXTAUTH_SECRET`
+- `NEXTAUTH_URL`
+- `NEXT_PUBLIC_SITE_URL`
+
+For the initial staff account, configure `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
+
+Never commit real credentials or secrets to GitHub.
+
+### 4. Prepare the database
 
 ```bash
 npx prisma migrate dev
 npm run seed
+```
+
+### 5. Start the development server
+
+```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The staff login is at `/admin/login`.
+Open [http://localhost:3000](http://localhost:3000).
 
-### Useful commands
+The staff login is available at [http://localhost:3000/admin/login](http://localhost:3000/admin/login).
+
+---
+
+## Environment configuration
+
+Copy `.env.example` to `.env.local` and configure only the integrations you need.
+
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL connection string |
+| `NEXTAUTH_SECRET` | Authentication signing secret |
+| `NEXTAUTH_URL` | Current application URL |
+| `NEXT_PUBLIC_SITE_URL` | Public canonical site URL |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Initial administrator created by the seed |
+| `CRON_SECRET` | Authenticates scheduled newsroom requests |
+| `NEWS_API_KEY` | Server-only NewsAPI.org credential |
+| `AI_API_KEY` / `AI_BASE_URL` / `AI_MODEL` | Legacy single-provider AI configuration |
+| `AI_PROVIDERS` / `AI_<NAME>_*` | Ordered AI provider chain and failover settings |
+| `RESEND_API_KEY` / `NEWSLETTER_FROM` | Optional newsletter email delivery |
+| `BLOB_READ_WRITE_TOKEN` | Optional Vercel Blob media storage |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Optional Google Analytics 4 |
+| `NEXT_PUBLIC_ADSENSE_CLIENT` | Optional Google AdSense configuration |
+| `CASHFREE_CLIENT_ID` / `CASHFREE_CLIENT_SECRET` | Optional Cashfree payment credentials |
+| `CASHFREE_ENVIRONMENT` | `sandbox` or `production` |
+
+Provider keys and authentication secrets must remain server-side. Do not place them in browser code, source files, Git history, or this README.
+
+---
+
+## Useful commands
 
 | Command | Purpose |
 | --- | --- |
-| `npm run dev` | Start the development server |
-| `npm run build` | Run migrations, generate Prisma Client, seed, and build Next.js |
+| `npm run dev` | Start the local development server |
+| `npm run build` | Run the production build workflow |
 | `npm start` | Start the production server |
-| `npm test` | Run the newsroom unit tests |
-| `npx prisma studio` | Inspect the PostgreSQL database locally |
+| `npm test` | Run newsroom unit tests |
+| `npm run seed` | Seed the database |
+| `npx prisma migrate dev` | Create or apply development migrations |
+| `npx prisma studio` | Open the database inspection UI |
+| `npx vercel --prod` | Deploy the project to Vercel production |
 
-## Environment variables
-
-Copy `.env.example` to `.env.local`. Never commit real values to GitHub.
-
-| Variable | Required for | Notes |
-| --- | --- | --- |
-| `DATABASE_URL` | Database | PostgreSQL connection string |
-| `NEXTAUTH_SECRET` | Authentication | Long random server secret |
-| `NEXTAUTH_URL` | Authentication | Current site URL |
-| `NEXT_PUBLIC_SITE_URL` | Public URLs | Canonical site URL |
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Initial seed | Used to create the first administrator |
-| `CRON_SECRET` | Scheduled newsroom | Bearer secret used by Vercel Cron |
-| `NEWS_API_KEY` | NewsAPI sources | Server-only NewsAPI.org credential |
-| `CASHFREE_CLIENT_ID` | Paid access | Cashfree Payments app ID; server-side only |
-| `CASHFREE_CLIENT_SECRET` | Paid access | Cashfree Payments secret key; server-side only |
-| `CASHFREE_ENVIRONMENT` | Paid access | `sandbox` for testing or `production` for live payments |
-| `AI_API_KEY` / `AI_BASE_URL` / `AI_MODEL` | AI newsroom | Legacy single-provider configuration |
-| `AI_PROVIDERS` and `AI_<NAME>_*` | AI failover | Optional ordered provider chain |
-| `RESEND_API_KEY` / `NEWSLETTER_FROM` | Newsletter | Optional email delivery |
-| `BLOB_READ_WRITE_TOKEN` | Media uploads | Optional Vercel Blob storage |
-| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Analytics | Optional Google Analytics 4 |
-| `NEXT_PUBLIC_ADSENSE_CLIENT` | Advertising | Optional Google AdSense |
-
-The production `NEWS_API_KEY` is stored as a hidden Vercel environment variable and is read only by the server-side provider in `lib/newsroom/providers/newsapi.ts`. It must never be placed in source code, README files, browser code, or Git history.
+---
 
 ## Deployment
 
-The project is linked to the Vercel project `genzywaynews` and deploys from the `main` branch.
+The project is connected to:
+
+- **GitHub:** `singhankitt07/genzyways-news`
+- **Vercel project:** `genzywaynews`
+- **Production branch:** `main`
+- **Live URL:** [genzyway-news-alpha-seven.vercel.app](https://genzyway-news-alpha-seven.vercel.app)
+
+Vercel automatically deploys changes pushed to the connected branch. A production deployment can also be created manually:
 
 ```bash
 npx vercel --prod
 ```
 
-Production deployment requirements:
+Before deployment:
 
 1. Add production environment variables in Vercel Project Settings.
-2. Ensure `DATABASE_URL` points to the production PostgreSQL database.
-3. Ensure `CRON_SECRET` matches the scheduled request configuration.
-4. Add `NEWS_API_KEY` only as a Vercel Secret when NewsAPI sources are used.
-5. Add Cashfree `CASHFREE_CLIENT_ID`, `CASHFREE_CLIENT_SECRET`, and `CASHFREE_ENVIRONMENT` as Vercel environment variables. Keep the environment as `sandbox` until testing is complete.
-6. Configure the Cashfree webhook URL as `https://your-domain.example/api/cashfree/webhook` and enable payment success and payment failure events. Cashfree signs webhook requests using the client secret and timestamp headers.
-7. Redeploy after changing environment variables; existing deployments do not automatically receive new values.
+2. Point `DATABASE_URL` to the production PostgreSQL database.
+3. Configure `NEXTAUTH_SECRET`, `NEXTAUTH_URL`, and `NEXT_PUBLIC_SITE_URL`.
+4. Configure `CRON_SECRET` for scheduled newsroom requests.
+5. Add optional provider credentials only as server-side environment variables.
+6. Redeploy after changing environment variables.
 
-The build entry point is `scripts/build.mjs`. It runs Prisma migrations and seed when `DATABASE_URL` is available, generates Prisma Client, and then builds Next.js. The repository also contains an optional Netlify scheduled-function adapter for installations that use Netlify instead of Vercel.
+The build entry point is `scripts/build.mjs`. It prepares Prisma and runs the Next.js production build.
+
+---
 
 ## Editorial and security principles
 
-- AI never publishes directly.
-- Every AI draft is based on collected source material and remains reviewable by staff.
-- High-risk stories require human review regardless of newsroom settings.
-- Source URLs are validated and private network targets are blocked before fetching.
-- Provider keys and authentication secrets stay server-side.
-- Published stories should retain accurate attribution, links, dates, and clear distinction between fact, analysis, and uncertainty.
+- AI must not publish directly.
+- Every AI-generated draft remains reviewable by staff.
+- High-risk stories require human review.
+- Source URLs are validated before fetching.
+- Private-network targets are blocked from server-side source requests.
+- Authentication secrets and provider keys stay server-side.
+- Published stories should retain clear attribution and source links.
+- The platform should distinguish fact, analysis, uncertainty, and editorial opinion.
+- Staff permissions should be kept to the minimum required role.
 
-## Project structure
+---
 
-```text
-app/                    Next.js pages, layouts, API routes, and cron endpoint
-components/             Reader, editor, admin, and newsroom UI
-lib/newsroom/           Ingestion, providers, clustering, research, drafting, and jobs
-lib/ai/                 AI provider contracts, sanitisation, retries, and failover
-prisma/                 PostgreSQL schema, migrations, and seed data
-public/                 Brand assets, icons, and public files
-scripts/build.mjs       Production build orchestration
-tests/newsroom.test.ts  Newsroom unit tests
-```
+## Repository and content policy
 
-## License and content
+This repository is private application software for GenzyWays News.
 
-This repository is private application software for GenzyWays News. Source material belongs to its original publishers. The newsroom should use feeds and APIs according to their terms, preserve attribution, and publish original editorial wording.
+Source material belongs to its original publishers. The newsroom must use feeds and APIs according to their terms, preserve attribution, and publish original editorial wording.
+
+---
+
+## Support
+
+For project questions, deployment issues, or feature requests, use the GitHub repository:
+
+[github.com/singhankitt07/genzyways-news](https://github.com/singhankitt07/genzyways-news)
