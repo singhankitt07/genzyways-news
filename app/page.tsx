@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { prisma } from "@/lib/prisma";
 import ArticleCard from "@/components/ArticleCard";
 import EmptyState from "@/components/EmptyState";
@@ -11,12 +12,14 @@ import ForYou from "@/components/ForYou";
 import { Reveal, Stagger, StaggerItem } from "@/components/Motion";
 import { getTrending } from "@/lib/newsroom/trending";
 
+export const revalidate = 60;
+
 function StoryMeta({ category, live }: { category: string; live?: boolean }) {
   return <div className="mb-2 flex items-center gap-2"><span className="section-kicker">{category}</span>{live && <span className="live-dot text-[10px] font-bold">LIVE</span>}</div>;
 }
 
 function StoryImage({ imageUrl, title }: { imageUrl?: string | null; title: string }) {
-  return <div className="home-story-image-wrap"><div className="home-story-image">{imageUrl && <img src={imageUrl} alt={title} className="home-story-image" />}</div></div>;
+  return <div className="home-story-image-wrap"><div className="home-story-image">{imageUrl && <Image src={imageUrl} alt={title} fill sizes="(min-width: 1024px) 55vw, 100vw" priority className="home-story-image object-cover" />}</div></div>;
 }
 
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {

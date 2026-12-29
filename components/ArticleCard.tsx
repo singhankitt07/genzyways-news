@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import CategoryBadge from "./CategoryBadge";
 import LiveTimestamp from "./LiveTimestamp";
 import { MotionCard, Reveal } from "./Motion";
@@ -21,8 +22,7 @@ export default function ArticleCard({ title, slug, summary, category, imageUrl, 
       <Reveal as="article" className="group flex gap-3 border-b border-line pb-4 last:border-0">
         <Link href={`/article/${slug}`} className="block w-28 shrink-0 overflow-hidden rounded-lg bg-gradient-to-br from-line to-ink/10 aspect-[16/9]">
           {imageUrl && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={imageUrl} alt="" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
+            <Image src={imageUrl} alt="" fill sizes="112px" className="object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
           )}
         </Link>
         <div className="min-w-0">
@@ -38,11 +38,12 @@ export default function ArticleCard({ title, slug, summary, category, imageUrl, 
       <Link href={`/article/${slug}`} className="block">
         <div className={`relative overflow-hidden bg-gradient-to-br from-line to-ink/10 mb-3 aspect-[16/9] rounded-lg`}>
           {imageUrl && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
+            <Image
               src={imageUrl}
               alt=""
-              className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+              fill
+              sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+              className="object-cover group-hover:scale-[1.03] transition-transform duration-300"
             />
           )}
           {isLead && <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />}

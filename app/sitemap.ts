@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base = process.env.NEXTAUTH_URL || "http://localhost:3000";
+  const base = (process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXTAUTH_URL || "http://localhost:3000").replace(/\/$/, "");
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: base, changeFrequency: "hourly", priority: 1 },
@@ -14,7 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/subscribe`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${base}/editorial-policy`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${base}/privacy`, changeFrequency: "yearly", priority: 0.2 },
-    ...["current-affairs", "tech-news", "ai-world", "business", "opinion"].map((slug) => ({
+    ...["current-affairs", "tech-news", "ai-world", "business", "opinion", "cricket", "india-news", "entertainment", "world-news", "lifestyle"].map((slug) => ({
       url: `${base}/category/${slug}`,
       changeFrequency: "hourly" as const,
       priority: 0.8

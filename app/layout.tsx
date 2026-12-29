@@ -21,7 +21,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const notoHindi = Noto_Sans_Devanagari({ subsets: ["devanagari"], variable: "--font-noto-hindi" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXTAUTH_URL || "http://localhost:3000"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXTAUTH_URL || "http://localhost:3000"),
   title: "GenzyWays News | Current Affairs, Tech & AI",
   description: "Current affairs, daily tech news, and the latest AI world developments — in English, Hindi, or Hinglish.",
   icons: {
@@ -49,6 +49,12 @@ export const metadata: Metadata = {
     title: "GenzyWays News | Current Affairs, Tech & AI",
     description: "Current affairs, daily tech news, and the latest AI world developments.",
     images: ["/brand/png/genzywaynews-og-image.png"]
+  },
+  alternates: { canonical: "/" },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 }
   }
 };
 
@@ -88,6 +94,30 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" suppressHydrationWarning className={`${sourceSerif.variable} ${inter.variable} ${notoHindi.variable}`}>
       <head>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "Organization",
+              "@id": `${process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXTAUTH_URL || "http://localhost:3000"}/#organization`,
+              name: "GenzyWays News",
+              url: process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXTAUTH_URL || "http://localhost:3000",
+              logo: `${process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXTAUTH_URL || "http://localhost:3000"}/brand/png/genzywaynews-icon-512.png`
+            },
+            {
+              "@type": "WebSite",
+              "@id": `${process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXTAUTH_URL || "http://localhost:3000"}/#website`,
+              url: process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXTAUTH_URL || "http://localhost:3000",
+              name: "GenzyWays News",
+              publisher: { "@id": `${process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXTAUTH_URL || "http://localhost:3000"}/#organization` },
+              potentialAction: {
+                "@type": "SearchAction",
+                target: `${process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXTAUTH_URL || "http://localhost:3000"}/search?q={search_term_string}`,
+                "query-input": "required name=search_term_string"
+              }
+            }
+          ]
+        }) }} />
         <script dangerouslySetInnerHTML={{ __html: `try { const saved = localStorage.getItem('genzywaynews-theme'); const server = ${JSON.stringify(initialTheme)}; const choice = saved || server; const system = window.matchMedia('(prefers-color-scheme: dark)').matches; document.documentElement.dataset.theme = ['light','sepia','dark'].includes(choice) ? choice : (system ? 'dark' : 'light'); const storedSize = localStorage.getItem('genzywaynews-reading-font-size'); const size = storedSize === null ? ${initialFontSize} : Number(storedSize); if (Number.isInteger(size) && size >= 16 && size <= 24) document.documentElement.style.setProperty('--reader-font-size', size + 'px'); window.adsbygoogle = window.adsbygoogle || []; window.adsbygoogle.requestNonPersonalizedAds = localStorage.getItem(${JSON.stringify(PRIVACY_CONSENT_KEY)}) === 'accepted' ? 0 : 1; } catch (error) { document.documentElement.dataset.theme = ${JSON.stringify(initialTheme === "auto" ? "light" : initialTheme)}; }` }} />
         {!isPremiumSubscriber && process.env.NEXT_PUBLIC_ADSENSE_CLIENT && <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${process.env.NEXT_PUBLIC_ADSENSE_CLIENT}`} crossOrigin="anonymous" />}
       </head>

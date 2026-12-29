@@ -18,8 +18,11 @@ import ReadingFontSizeControl from "@/components/ReadingFontSizeControl";
 import ReadingProgress from "@/components/ReadingProgress";
 import ViewTracker from "@/components/ViewTracker";
 import Link from "next/link";
+import Image from "next/image";
 import { Sequence, SequenceItem } from "@/components/Motion";
 import ArticleContextPanel from "@/components/ArticleContextPanel";
+
+export const revalidate = 60;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -118,7 +121,9 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         {article.imageUrl && (
           // eslint-disable-next-line @next/next/no-img-element
           <SequenceItem>
-          <img src={article.imageUrl} alt="" className="w-full aspect-[16/9] object-cover mb-8" /></SequenceItem>
+          <div className="relative mb-8 aspect-[16/9] w-full overflow-hidden">
+            <Image src={article.imageUrl} alt={article.title} fill sizes="(min-width: 768px) 760px, 100vw" priority className="object-cover" />
+          </div></SequenceItem>
         )}
         <SequenceItem>
         <div className="prose-content space-y-5 font-sans text-[17px] leading-[1.7] sm:text-lg">

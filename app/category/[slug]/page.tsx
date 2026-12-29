@@ -5,6 +5,9 @@ import { categoryFromSlug } from "@/lib/i18n-data";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 
+export const revalidate = 60;
+const PAGE_SIZE = 24;
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const category = categoryFromSlug(slug);
@@ -32,15 +35,29 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
-export default async function CategoryPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function CategoryPage({
+  params,
+  searchParams
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ page?: string }>;
+}) {
   const { slug } = await params;
+  const { page: requestedPage } = await searchParams;
   const category = categoryFromSlug(slug);
   if (!category) notFound();
 
-  const articles = await prisma.article.findMany({
-    where: { published: true, category: category.label.en },
-    orderBy: { createdAt: "desc" }
-  });
+  const page = Math.max(1, Number.parseInt(requestedPage || "1", 10) || 1);
+  const [articles, total] = await Promise.all([
+    prisma.article.findMany({
+      where: { published: true, category: category.label.en },
+      orderBy: { createdAt: "desc" },
+      take: PAGE_SIZE,
+      skip: (page - 1) * PAGE_SIZE
+    }),
+    prisma.article.count({ where: { published: true, category: category.label.en } })
+  ]);
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
     <div className="py-8">
@@ -48,11 +65,20 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
       {articles.length === 0 ? (
         <EmptyState variant="section" />
       ) : (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-10">
-          {articles.map((a) => (
-            <ArticleCard key={a.id} {...a} />
-          ))}
-        </div>
+        <>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-10">
+            {articles.map((a) => (
+              <ArticleCard key={a.id} {...a} />
+            ))}
+          </div>
+          {totalPages > 1 && (
+            <nav className="mt-10 flex items-center justify-center gap-4" aria-label="Category pagination">
+              {page > 1 && <a href={`/category/${category.slug}?page=${page - 1}`} rel="prev" className="button-secondary">Previous</a>}
+              <span className="text-sm text-ink/60">Page {page} of {totalPages}</span>
+              {page < totalPages && <a href={`/category/${category.slug}?page=${page + 1}`} rel="next" className="button-secondary">Next</a>}
+            </nav>
+          )}
+        </>
       )}
     </div>
   );
