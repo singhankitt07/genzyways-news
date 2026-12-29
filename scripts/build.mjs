@@ -6,7 +6,7 @@ const run = (command) => execSync(command, { stdio: "inherit" });
 
 if (process.env.DATABASE_URL) {
   try {
-    run("prisma migrate resolve --applied 20261229134500");
+    run("prisma migrate resolve --applied 20261229134500_add_editorial_workflow");
   } catch {
     // The migration may already be applied or rolled back by an earlier build.
   }
