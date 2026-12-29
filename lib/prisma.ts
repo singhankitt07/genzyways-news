@@ -7,6 +7,7 @@ function createPrismaClient() {
     (accelerateUrl?.startsWith("prisma") ? accelerateUrl : null) ||
     process.env.DATABASE_POSTGRES_URL ||
     process.env.DATABASE_URL;
+  console.info("Runtime database protocol:", runtimeDatabaseUrl?.split(":")[0] || "missing");
   const client = new PrismaClient(
     runtimeDatabaseUrl
       ? { datasources: { db: { url: runtimeDatabaseUrl } } }
