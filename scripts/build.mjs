@@ -17,7 +17,7 @@ if (process.env.DATABASE_URL) {
   }
   run("prisma migrate deploy");
   run("prisma generate");
-  run("npm run seed");
+  if (process.env.SEED_ON_BUILD === "true") run("npm run seed");
 } else {
   console.warn("\n⚠ DATABASE_URL is not set: skipping prisma migrate deploy and seed. Pages that use the database will fail until it is added.\n");
   run("prisma generate");
