@@ -10,6 +10,11 @@ if (process.env.DATABASE_URL) {
   } catch {
     // The migration may already be applied or rolled back by an earlier build.
   }
+  try {
+    run("prisma migrate resolve --rolled-back 20261229135500_recover_editorial_workflow");
+  } catch {
+    // The recovery migration may not have been attempted yet.
+  }
   run("prisma migrate deploy");
   run("prisma generate");
   run("npm run seed");

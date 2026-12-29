@@ -21,16 +21,9 @@ CREATE TABLE IF NOT EXISTS "ArticleVersion" (
 CREATE UNIQUE INDEX IF NOT EXISTS "ArticleVersion_articleId_version_key" ON "ArticleVersion"("articleId", "version");
 CREATE INDEX IF NOT EXISTS "ArticleVersion_articleId_createdAt_idx" ON "ArticleVersion"("articleId", "createdAt");
 
-DO $$
-BEGIN
-    IF NOT EXISTS (
-        SELECT 1
-        FROM pg_constraint
-        WHERE conname = 'ArticleVersion_articleId_fkey'
-          AND conrelid = '"ArticleVersion"'::regclass
-    ) THEN
-        ALTER TABLE "ArticleVersion"
-        ADD CONSTRAINT "ArticleVersion_articleId_fkey"
-        FOREIGN KEY ("articleId") REFERENCES "Article"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-    END IF;
-END $$;
+ALTER TABLE "ArticleVersion"
+DROP CONSTRAINT IF EXISTS "ArticleVersion_articleId_fkey";
+
+ALTER TABLE "ArticleVersion"
+ADD CONSTRAINT "ArticleVersion_articleId_fkey"
+FOREIGN KEY ("articleId") REFERENCES "Article"("id") ON DELETE CASCADE ON UPDATE CASCADE;
