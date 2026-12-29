@@ -1,8 +1,9 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import ArticleRichTextEditor from "@/components/ArticleRichTextEditor";
 import { parseRichText, richTextToPlainText, type ContentFormat } from "@/lib/article-content";
+import type { ArticleWorkflowStatus } from "@/lib/article-workflow";
 
 const CATEGORIES = ["Current Affairs", "Tech News", "AI World", "Business", "Opinion", "Cricket", "India News", "Entertainment", "World News", "Lifestyle"];
 
@@ -26,10 +27,13 @@ type Initial = {
   subscriberOnly?: boolean;
   published?: boolean;
   publishedHi?: boolean;
+  workflowStatus?: string;
+  scheduledAt?: string | Date | null;
   media?: { id?: string; type: "IMAGE" | "VIDEO"; url: string; caption?: string | null; paragraphIndex: number }[];
 };
 
 type MediaDraft = { type: "IMAGE" | "VIDEO"; url: string; caption: string; paragraphIndex: number };
+type ArticleVersion = { id: string; version: number; note: string | null; createdAt: string };
 
 export default function ArticleForm({ initial }: { initial?: Initial }) {
   const router = useRouter();
@@ -52,14 +56,43 @@ export default function ArticleForm({ initial }: { initial?: Initial }) {
     live: initial?.live || false,
     subscriberOnly: initial?.subscriberOnly || false,
     published: initial?.published || false,
-    publishedHi: initial?.publishedHi || false
+    publishedHi: initial?.publishedHi || false,
+    workflowStatus: initial?.workflowStatus || "DRAFT",
+    scheduledAt: initial?.scheduledAt ? new Date(initial.scheduledAt).toISOString().slice(0, 16) : ""
   });
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   const [enhancing, setEnhancing] = useState(false);
   const [uploadedFileName, setUploadedFileName] = useState("");
+  const [versions, setVersions] = useState<ArticleVersion[]>([]);
+  const [restoring, setRestoring] = useState(false);
   const [media, setMedia] = useState<MediaDraft[]>(initial?.media?.map((item) => ({ type: item.type, url: item.url, caption: item.caption || "", paragraphIndex: item.paragraphIndex })) || []);
+
+  useEffect(() => {
+    if (!initial?.id) return;
+    fetch(`/api/articles/${initial.id}/versions`)
+      .then((response) => response.json())
+      .then((data) => setVersions(Array.isArray(data.versions) ? data.versions : []))
+      .catch(() => setVersions([]));
+  }, [initial?.id]);
+
+  async function restoreVersion(versionId: string) {
+    if (!initial?.id || !window.confirm("Restore this article version? Unsaved changes will be lost.")) return;
+    setRestoring(true);
+    setError("");
+    const response = await fetch(`/api/articles/${initial.id}/versions`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ versionId })
+    });
+    setRestoring(false);
+    if (!response.ok) {
+      setError("Could not restore that version.");
+      return;
+    }
+    router.refresh();
+  }
   async function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -96,7 +129,7 @@ export default function ArticleForm({ initial }: { initial?: Initial }) {
     setMedia((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, url: data.url } : item));
   }
 
-  async function handleSubmit(e: React.FormEvent, publishOverride?: boolean) {
+  async function handleSubmit(e: React.FormEvent, statusOverride?: ArticleWorkflowStatus) {
     e.preventDefault();
     const articleHasText = form.contentFormat === "RICH_TEXT" ? richTextToPlainText(parseRichText(form.content) || { type: "doc", content: [] }).trim().length > 0 : Boolean(form.content.trim());
     const hindiHasText = form.contentHiFormat === "RICH_TEXT" ? richTextToPlainText(parseRichText(form.contentHi) || { type: "doc", content: [] }).trim().length > 0 : Boolean(form.contentHi.trim());
@@ -106,7 +139,15 @@ export default function ArticleForm({ initial }: { initial?: Initial }) {
     }
     setSaving(true);
     setError("");
-    const payload = { ...form, media, published: publishOverride ?? form.published };
+    const workflowStatus = statusOverride || form.workflowStatus;
+    const published = workflowStatus === "PUBLISHED";
+    const payload = {
+      ...form,
+      media,
+      workflowStatus,
+      published,
+      scheduledAt: workflowStatus === "SCHEDULED" ? form.scheduledAt : null
+    };
     const res = await fetch(isEdit ? `/api/articles/${initial!.id}` : "/api/articles", {
       method: isEdit ? "PATCH" : "POST",
       headers: { "Content-Type": "application/json" },
@@ -243,11 +284,53 @@ export default function ArticleForm({ initial }: { initial?: Initial }) {
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.publishedHi} onChange={(event) => setForm({ ...form, publishedHi: event.target.checked })} />Publish to Hindi Newsroom</label>
       </div>
       {error && <p className="text-press text-sm">{error}</p>}
+      <div className="grid gap-4 border-t border-line pt-5 sm:grid-cols-2">
+        <label className="block text-sm">
+          Editorial status
+          <select
+            value={form.workflowStatus}
+            onChange={(event) => setForm({ ...form, workflowStatus: event.target.value })}
+            className="mt-1 w-full border border-line bg-surface px-3 py-2"
+          >
+            <option value="DRAFT">Draft</option>
+            <option value="IN_REVIEW">In review</option>
+            <option value="APPROVED">Approved</option>
+            <option value="SCHEDULED">Scheduled</option>
+            <option value="PUBLISHED">Published</option>
+            <option value="ARCHIVED">Archived</option>
+          </select>
+        </label>
+        {form.workflowStatus === "SCHEDULED" && (
+          <label className="block text-sm">
+            Publish at
+            <input
+              type="datetime-local"
+              required
+              value={form.scheduledAt}
+              onChange={(event) => setForm({ ...form, scheduledAt: event.target.value })}
+              className="mt-1 w-full border border-line bg-surface px-3 py-2"
+            />
+          </label>
+        )}
+      </div>
+      {isEdit && versions.length > 0 && (
+        <section className="border-t border-line pt-5">
+          <p className="section-kicker mb-2">Version history</p>
+          <div className="space-y-2">
+            {versions.map((version) => (
+              <div key={version.id} className="flex items-center justify-between gap-3 border border-line bg-surface px-3 py-2 text-sm">
+                <span>Version {version.version} · {new Date(version.createdAt).toLocaleString()} {version.note ? `· ${version.note}` : ""}</span>
+                <button type="button" disabled={restoring} onClick={() => restoreVersion(version.id)} className="text-press underline disabled:opacity-50">Restore</button>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
       <div className="flex flex-col gap-3 pt-2 sm:flex-row">
         <button
           type="button"
           disabled={saving}
-          onClick={(e) => handleSubmit(e as any, false)}
+          onClick={(e) => handleSubmit(e as any, "DRAFT")}
           className="button-secondary w-full sm:w-auto"
         >
           Save as Draft
@@ -255,7 +338,15 @@ export default function ArticleForm({ initial }: { initial?: Initial }) {
         <button
           type="button"
           disabled={saving}
-          onClick={(e) => handleSubmit(e as any, true)}
+          onClick={(e) => handleSubmit(e as any, "IN_REVIEW")}
+          className="button-secondary w-full sm:w-auto"
+        >
+          Submit for Review
+        </button>
+        <button
+          type="button"
+          disabled={saving}
+          onClick={(e) => handleSubmit(e as any, "PUBLISHED")}
           className="button-primary"
         >
           {saving ? "Saving..." : "Publish"}

@@ -6,6 +6,7 @@ import { runAutoResearch } from "@/lib/newsroom/research";
 import { runAutoDraft } from "@/lib/newsroom/draft";
 import { runCleanup } from "@/lib/newsroom/cleanup";
 import { errorMessage, logAutomation } from "@/lib/newsroom/log";
+import { prisma } from "@/lib/prisma";
 
 export const maxDuration = 60;
 
@@ -22,6 +23,17 @@ export async function GET(request: Request) {
   const ok = authorised(request);
   if (ok === null) return NextResponse.json({ error: "CRON_SECRET is not configured." }, { status: 503 });
   if (!ok) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const scheduledArticles = await prisma.article.updateMany({
+    where: {
+      workflowStatus: "SCHEDULED",
+      scheduledAt: { lte: new Date() }
+    },
+    data: {
+      workflowStatus: "PUBLISHED",
+      published: true,
+      publishedAt: new Date()
+    }
+  });
   const stage = async <T,>(name: string, work: () => Promise<T>): Promise<T | { error: string }> => {
     try { return await work(); } catch (error) {
       await logAutomation("cron.stage_failed", `${name}: ${errorMessage(error)}`, { level: "ERROR" });
@@ -36,5 +48,5 @@ export async function GET(request: Request) {
   const drafts = disabled ? undefined : await stage("drafts", () => runAutoDraft());
   const now = new Date();
   const cleanup = now.getUTCHours() === 3 && now.getUTCMinutes() < 15 ? await stage("cleanup", () => runCleanup()) : undefined;
-  return NextResponse.json({ ingestion, clustering, research, drafts, cleanup });
+  return NextResponse.json({ scheduledArticles: scheduledArticles.count, ingestion, clustering, research, drafts, cleanup });
 }
