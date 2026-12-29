@@ -6,7 +6,7 @@ const run = (command) => execSync(command, { stdio: "inherit" });
 
 if (process.env.DATABASE_URL) {
   try {
-    run("prisma migrate resolve --rolled-back 20261229134500");
+    run("prisma migrate resolve --applied 20261229134500");
   } catch {
     // The migration may already be applied or rolled back by an earlier build.
   }
