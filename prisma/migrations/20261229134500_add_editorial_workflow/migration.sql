@@ -9,7 +9,7 @@ ADD COLUMN IF NOT EXISTS "publishedAt" TIMESTAMP(3);
 CREATE TABLE IF NOT EXISTS "ArticleVersion" (
     "id" TEXT NOT NULL,
     "articleId" TEXT NOT NULL,
-    "version" INTEGER NOT NOT NULL,
+    "version" INTEGER NOT NULL,
     "snapshot" JSONB NOT NULL,
     "createdBy" TEXT,
     "note" TEXT,
