@@ -3,7 +3,9 @@ import { withAuth } from "next-auth/middleware";
 export default withAuth({
   pages: { signIn: "/admin/login" },
   callbacks: {
-    authorized: ({ token }) => Boolean(token)
+    authorized: ({ token }) => ["ADMIN", "EDITOR", "MODERATOR"].includes(
+      typeof token?.role === "string" ? token.role : ""
+    )
   }
 });
 

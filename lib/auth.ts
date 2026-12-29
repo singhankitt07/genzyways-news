@@ -123,3 +123,17 @@ export function isStaffSession(session: unknown) {
   const user = (session as { user?: { role?: string } } | null | undefined)?.user;
   return isStaffRole(user?.role);
 }
+
+export type SessionUserRole = StaffRole | "READER";
+
+export function getSessionUser(session: unknown) {
+  const user = (session as {
+    user?: { id?: string; email?: string | null; role?: string };
+  } | null | undefined)?.user;
+  if (!user) return null;
+  return {
+    id: typeof user.id === "string" ? user.id : null,
+    email: typeof user.email === "string" ? user.email : null,
+    role: typeof user.role === "string" ? user.role : "READER"
+  };
+}

@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import bcrypt from "bcryptjs";
-import { authOptions, STAFF_ROLES, hasStaffRole, type StaffRole } from "@/lib/auth";
+import { authOptions, STAFF_ROLES, getSessionUser, hasStaffRole, type StaffRole } from "@/lib/auth";
+import { writeAuditLog } from "@/lib/audit";
 import { prisma } from "@/lib/prisma";
 import { cleanText } from "@/lib/reader";
 
@@ -17,7 +18,9 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  if (!(await requireAdmin())) return NextResponse.json({ error: "Administrator access required." }, { status: 403 });
+  const session = await getServerSession(authOptions);
+  const actor = getSessionUser(session) || {};
+  if (!hasStaffRole(session, ["ADMIN"])) return NextResponse.json({ error: "Administrator access required." }, { status: 403 });
   const body = await request.json().catch(() => null);
   const email = cleanText(body?.email, 254).toLowerCase();
   const name = cleanText(body?.name, 80);
@@ -30,16 +33,20 @@ export async function POST(request: Request) {
   if (existing && existing.role !== "READER") return NextResponse.json({ error: "An account already has staff access." }, { status: 409 });
   if (existing) {
     const user = await prisma.user.update({ where: { id: existing.id }, data: { name, role }, select: { id: true, email: true, name: true, role: true } });
+    await writeAuditLog({ actor, action: "STAFF_PROMOTE", resource: "user", resourceId: user.id, details: { role }, request });
     return NextResponse.json({ user, promoted: true }, { status: 201 });
   }
   if (password.length < 12) return NextResponse.json({ error: "New accounts need a password of at least 12 characters." }, { status: 400 });
   const passwordHash = await bcrypt.hash(password, 12);
   const user = await prisma.user.create({ data: { email, name, password: passwordHash, role }, select: { id: true, email: true, name: true, role: true } });
+  await writeAuditLog({ actor, action: "STAFF_CREATE", resource: "user", resourceId: user.id, details: { role }, request });
   return NextResponse.json({ user }, { status: 201 });
 }
 
 export async function PATCH(request: Request) {
-  if (!(await requireAdmin())) return NextResponse.json({ error: "Administrator access required." }, { status: 403 });
+  const session = await getServerSession(authOptions);
+  const actor = getSessionUser(session) || {};
+  if (!hasStaffRole(session, ["ADMIN"])) return NextResponse.json({ error: "Administrator access required." }, { status: 403 });
   const body = await request.json().catch(() => null);
   const id = cleanText(body?.id, 64);
   const role = body?.role as StaffRole;
@@ -49,11 +56,13 @@ export async function PATCH(request: Request) {
   if (!target || !STAFF_ROLES.includes(target.role as StaffRole)) return NextResponse.json({ error: "Staff account not found." }, { status: 404 });
   if (target.role === "ADMIN" && role !== "ADMIN" && await prisma.user.count({ where: { role: "ADMIN" } }) < 2) return NextResponse.json({ error: "At least one administrator account must remain." }, { status: 400 });
   const user = await prisma.user.update({ where: { id }, data: { name, role }, select: { id: true, email: true, name: true, role: true } });
+  await writeAuditLog({ actor, action: "STAFF_UPDATE", resource: "user", resourceId: user.id, details: { previousRole: target.role, role, name }, request });
   return NextResponse.json({ user });
 }
 
 export async function DELETE(request: Request) {
   const session = await getServerSession(authOptions);
+  const actor = getSessionUser(session) || {};
   if (!hasStaffRole(session, ["ADMIN"])) return NextResponse.json({ error: "Administrator access required." }, { status: 403 });
   const body = await request.json().catch(() => null);
   const id = cleanText(body?.id, 64);
@@ -63,5 +72,6 @@ export async function DELETE(request: Request) {
   if (!target || !STAFF_ROLES.includes(target.role as StaffRole)) return NextResponse.json({ error: "Staff account not found." }, { status: 404 });
   if (target.role === "ADMIN" && await prisma.user.count({ where: { role: "ADMIN" } }) < 2) return NextResponse.json({ error: "At least one administrator account must remain." }, { status: 400 });
   await prisma.user.update({ where: { id }, data: { role: "READER" } });
+  await writeAuditLog({ actor, action: "STAFF_REVOKE", resource: "user", resourceId: id, details: { previousRole: target.role }, request });
   return NextResponse.json({ ok: true });
 }

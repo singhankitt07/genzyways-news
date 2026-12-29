@@ -278,6 +278,23 @@ model PasswordResetToken {
   @@index([expiresAt])
 }
 
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actorEmail String?
+  action     String
+  resource   String
+  resourceId String?
+  details    Json?
+  ip         String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  @@index([actorId, createdAt])
+  @@index([resource, resourceId, createdAt])
+  @@index([createdAt])
+}
+
 
 // ---------------------------------------------------------------------------
 // AI newsroom automation. AI state is kept separate from the published Article.

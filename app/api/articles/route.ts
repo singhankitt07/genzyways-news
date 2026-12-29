@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions, hasStaffRole } from "@/lib/auth";
+import { writeAuditLog } from "@/lib/audit";
 import { prisma } from "@/lib/prisma";
 import { normalizeArticleContent } from "@/lib/article-content";
 
@@ -64,5 +65,13 @@ export async function POST(req: Request) {
     }
   });
 
+  await writeAuditLog({
+    actor: { id: (session?.user as { id?: string } | undefined)?.id, email: session?.user?.email },
+    action: "ARTICLE_CREATE",
+    resource: "article",
+    resourceId: article.id,
+    details: { slug: article.slug, published: article.published },
+    request: req
+  });
   return NextResponse.json(article, { status: 201 });
 }

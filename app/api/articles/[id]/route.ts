@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions, hasStaffRole } from "@/lib/auth";
+import { writeAuditLog } from "@/lib/audit";
 import { prisma } from "@/lib/prisma";
 import { normalizeArticleContent } from "@/lib/article-content";
 
@@ -34,6 +35,14 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     });
   });
 
+  await writeAuditLog({
+    actor: { id: (session?.user as { id?: string } | undefined)?.id, email: session?.user?.email },
+    action: "ARTICLE_UPDATE",
+    resource: "article",
+    resourceId: article.id,
+    details: { slug: article.slug, published: article.published },
+    request: req
+  });
   return NextResponse.json(article);
 }
 
@@ -42,6 +51,16 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
   const session = await getServerSession(authOptions);
   if (!hasStaffRole(session, ["ADMIN", "EDITOR"])) return NextResponse.json({ error: "Editor access required" }, { status: 403 });
 
+  const existing = await prisma.article.findUnique({ where: { id }, select: { id: true, slug: true } });
+  if (!existing) return NextResponse.json({ error: "Not found" }, { status: 404 });
   await prisma.article.delete({ where: { id } });
+  await writeAuditLog({
+    actor: { id: (session?.user as { id?: string } | undefined)?.id, email: session?.user?.email },
+    action: "ARTICLE_DELETE",
+    resource: "article",
+    resourceId: existing.id,
+    details: { slug: existing.slug },
+    request: _req
+  });
   return NextResponse.json({ ok: true });
 }
